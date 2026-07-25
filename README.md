@@ -1,5 +1,5 @@
 # TikTok-Signer
-This is a sandboxed project that hooks the function resposnable fro signing URLs and injects custom data
+This is a sandboxed project that hooks the function resposnable for signing URLs and injects custom data
 
 This allows us to sign URLs on TikTok without the need to decompile or reverse their VM
 
@@ -32,6 +32,7 @@ As you notice, it properly returns the signed url containing:
 # Notice
 - This repo is for educational purposes strictly
 - This is meant to display how TikTok's web SDK operates
+- This signer is FLAGGED for multiple reasons, contact for unflagged
 - Please contact to purchase fully reversed algorithms
   
 # Contact
