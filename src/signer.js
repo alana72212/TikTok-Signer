@@ -357,20 +357,42 @@ function boot(userAgent) {
   return win;
 }
 
+var registers = {
+  config: 936, // { envcode, msToken, coreTiming, fetchSignTime, XHRSignTime, ... }
+  ubcode: 1082, // { ubcode }
+  encoder: 1083, // md5 encoder for envcode/ubcode/params/ua
+  perf: 985, // sdk state, .perf (cfp)
+  seed: 1097, // the seed (encTimestamp)
+  signer: 1132, // (url, body, body, perf) signed url
+  encrypt: 1060, // (data, mode, alphabet, compress) token
+};
+
+function appFrame(g) {
+  var frames = g.__frames || [];
+  var best = null;
+  for (var i = 0; i < frames.length; i++) {
+    if (!best || frames[i].u.length > best.u.length) best = frames[i];
+  }
+  if (!best || best.u.length < 500) {
+    throw new Error('Hook not found');
+  }
+  return best;
+}
+
 function sign(opts) {
   opts = opts || {};
   if (!opts.url) {
-    throw new Error('sign: url is required');
+    throw new Error('URL is required to sign');
   }
   var g = boot(opts.userAgent);
-  var r = g.__frame;
-  var enc = r.o[980].v;
-  r.o[854].v.envcode = opts.envcode >>> 0;
-  r.o[854].v.encodedEnvcode = enc(String(opts.envcode >>> 0));
-  r.o[979].v.ubcode = opts.ubcode >>> 0;
-  r.o[979].v.encodedUbcode = enc(String(opts.ubcode >>> 0));
-  r.o[854].v.msToken = opts.msToken == null ? '' : String(opts.msToken);
-  return g.signer.v(
+  var f = appFrame(g);
+  var enc = f.u[registers.encoder].v;
+  f.u[registers.config].v.envcode = opts.envcode >>> 0;
+  f.u[registers.config].v.encodedEnvcode = enc(String(opts.envcode >>> 0));
+  f.u[registers.ubcode].v.ubcode = opts.ubcode >>> 0;
+  f.u[registers.ubcode].v.encodedUbcode = enc(String(opts.ubcode >>> 0));
+  f.u[registers.config].v.msToken = opts.msToken == null ? '' : String(opts.msToken);
+  return f.u[registers.signer].v(
     opts.url,
     opts.body == null ? '' : opts.body,
     opts.body == null ? '' : opts.body,
@@ -379,3 +401,6 @@ function sign(opts) {
 }
 
 module.exports = sign;
+module.exports.boot = boot;
+module.exports.appFrame = appFrame;
+module.exports.registers = registers;
